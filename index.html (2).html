@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Taste Analyzer</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        h1 { font-size: 1.5em; color: #1DB954; }
+        .question { margin-bottom: 20px; text-align: left; }
+        button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 8px;
+            background-color: #1DB954;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover { background-color: #1aa34a; }
+        #result-area { display: none; margin-top: 20px; }
+        .result-box {
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎶 音楽の好みアナライザー</h1>
+    <p>3つの質問に答えて、あなたの好きな音楽の特徴を分析しましょう！</p>
+
+    <div id="quiz-area">
+        <div class="question">
+            <p><strong>Q1. 音楽を聴く一番の目的は？</strong></p>
+            <button onclick="next(1, 'relax')">リラックス・癒やされたい</button>
+            <button onclick="next(1, 'energy')">テンションを上げたい</button>
+        </div>
+    </div>
+
+    <div id="result-area">
+        <h2>診断結果</h2>
+        <div id="result-text" class="result-box"></div>
+        <button onclick="location.reload()" style="background-color: #555; margin-top: 20px;">もう一度診断する</button>
+    </div>
+</div>
+
+<script>
+    let score = { relax: 0, energy: 0 };
+
+    const questions = [
+        {
+            q: "Q2. 惹かれる音はどっち？",
+            btn1: { text: "アコースティックギターやピアノの生音", value: "relax" },
+            btn2: { text: "シンセサイザーや重低音の電子音", value: "energy" }
+        },
+        {
+            q: "Q3. 曲を好きになる決め手は？",
+            btn1: { text: "共感できる歌詞やボーカルの表現力", value: "relax" },
+            btn2: { text: "思わずリズムを取りたくなるビート", value: "energy" }
+        }
+    ];
+
+    let currentQ = 0;
+
+    function next(qNum, answer) {
+        score[answer]++;
+        
+        if (currentQ < questions.length) {
+            // 次の質問を表示
+            const q = questions[currentQ];
+            document.getElementById('quiz-area').innerHTML = `
+                <div class="question">
+                    <p><strong>${q.q}</strong></p>
+                    <button onclick="next(${currentQ + 2}, '${q.btn1.value}')">${q.btn1.text}</button>
+                    <button onclick="next(${currentQ + 2}, '${q.btn2.value}')">${q.btn2.text}</button>
+                </div>
+            `;
+            currentQ++;
+        } else {
+            // 結果を表示
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        
+        let result = "";
+        if (score.relax >= 2) {
+            result = "チルアウト＆アコースティック派☕<br>メロディや生楽器の温かみを重視するタイプです。";
+        } else if (score.energy >= 2) {
+            result = "エレクトロ＆ダンス派🔥<br>ビートやノリの良さ、エネルギーを感じる曲を好むタイプです。";
+        } else {
+            result = "バランス型🎧<br>気分によって幅広いジャンルを楽しむことができるタイプです。";
+        }
+        
+        document.getElementById('result-text').innerHTML = result;
+    }
+
+    // Service Workerの登録 (PWA化のため)
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js')
+            .then(reg => console.log('Service Worker registered', reg))
+            .catch(err => console.warn('Service Worker not registered', err));
+    }
+</script>
+
+</body>
+</html>
